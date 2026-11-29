@@ -217,12 +217,200 @@
             </div>
         </div>
 
-        <!-- 5. CORPORATE HEADQUARTERS & GOVERNANCE CONTACT -->
+        <!-- 5. STATUTORY CREDENTIALS, REGISTRATIONS & LEADERSHIP -->
+        <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase tracking-wider border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Verified Government Registrations</span>
+                    </div>
+                    <h2 class="text-2xl font-black text-slate-900 tracking-tight mt-1">
+                        Statutory Credentials &amp; Corporate Governance
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        Official incorporation, tax, and trade credentials of <strong class="text-slate-700">Sumatra Sales Private Limited</strong> registered in India.
+                    </p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 shadow-2xs self-start sm:self-auto">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" /></svg>
+                    <span>Incorporated: 03 July 2020</span>
+                </span>
+            </div>
+
+            <!-- 4 Official Registration Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <!-- 1. MCA Certificate of Incorporation -->
+                <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-[#2964F2] bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200/80">Ministry of Corporate Affairs</span>
+                            <h3 class="text-base font-black text-slate-900 mt-2">Certificate of Incorporation</h3>
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Active</span>
+                    </div>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">CIN</dt>
+                            <dd class="font-mono font-bold text-slate-900 mt-0.5 select-all">U51909WB2020PTC237800</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date of Incorporation</dt>
+                            <dd class="font-bold text-slate-800 mt-0.5">03 July 2020</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Company Category</dt>
+                            <dd class="font-semibold text-slate-700 mt-0.5">Private Limited (Limited by Shares)</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Registrar</dt>
+                            <dd class="font-semibold text-slate-700 mt-0.5">RoC — Central Registration Centre</dd>
+                        </div>
+                    </dl>
+                    <p class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-100">
+                        Incorporated under the Companies Act, 2013 (18 of 2013). Registered Office: 17 Ranihati, Panchla, Howrah, West Bengal - 711322.
+                    </p>
+                </div>
+
+                <!-- 2. GST Registration (Form GST REG-06) -->
+                <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-md border border-purple-200/80">Goods &amp; Services Tax (Form REG-06)</span>
+                            <h3 class="text-base font-black text-slate-900 mt-2">GST Registration Certificate</h3>
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Regular</span>
+                    </div>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">GSTIN</dt>
+                            <dd class="font-mono font-bold text-slate-900 mt-0.5 select-all">19ABDCS8853N1ZG</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Liability / Issue Date</dt>
+                            <dd class="font-bold text-slate-800 mt-0.5">31 Jul 2020 (Issued 06 Aug 2020)</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Jurisdiction</dt>
+                            <dd class="font-semibold text-slate-700 mt-0.5">Shibpur, West Bengal</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Constitution</dt>
+                            <dd class="font-semibold text-slate-700 mt-0.5">Private Limited Company</dd>
+                        </div>
+                    </dl>
+                    <p class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-100">
+                        Principal Place of Business: 17, Ranihati - Amta Road, Ranihati, Howrah, West Bengal - 711322.
+                    </p>
+                </div>
+
+                <!-- 3. Income Tax PAN & TAN -->
+                <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200/80">Income Tax Department, Govt. of India</span>
+                            <h3 class="text-base font-black text-slate-900 mt-2">PAN &amp; TAN Registrations</h3>
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Verified</span>
+                    </div>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Permanent Account Number (PAN)</dt>
+                            <dd class="font-mono font-bold text-slate-900 mt-0.5 select-all">ABDCS8853N</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tax Deduction Account (TAN)</dt>
+                            <dd class="font-mono font-bold text-slate-900 mt-0.5 select-all">CALS49015B</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Registered Entity Name</dt>
+                            <dd class="font-semibold text-slate-700 mt-0.5">SUMATRA SALES PRIVATE LIMITED</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date of Formation</dt>
+                            <dd class="font-semibold text-slate-700 mt-0.5">03/07/2020</dd>
+                        </div>
+                    </dl>
+                    <p class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-100">
+                        Registered corporate tax entity and authorized TDS deductor for partner commissions and vendor payouts.
+                    </p>
+                </div>
+
+                <!-- 4. Trade License / Registration (Form 11) -->
+                <div class="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-cyan-800 bg-cyan-50 px-2.5 py-0.5 rounded-md border border-cyan-200/80">Govt. of West Bengal (Form 11)</span>
+                            <h3 class="text-base font-black text-slate-900 mt-2">Trade Registration Certificate</h3>
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Valid 2024–2027</span>
+                    </div>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Trade Registration No.</dt>
+                            <dd class="font-mono font-bold text-slate-900 mt-0.5">1234 <span class="font-sans font-normal text-slate-500">(Since 14 Jul 2020)</span></dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Validity Period</dt>
+                            <dd class="font-bold text-slate-800 mt-0.5">2024–25, 2025–26, 2026–27</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Issuing Authority</dt>
+                            <dd class="font-semibold text-slate-700 mt-0.5">Bikihakola GP, Panchla, Howrah</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Docket Reference</dt>
+                            <dd class="font-mono font-semibold text-slate-700 mt-0.5">NOCPQYP63901672</dd>
+                        </div>
+                    </dl>
+                    <p class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-100">
+                        Registered Trade: E-Commerce Online or Offline Trading • Village: Ranihati, Para: Market, P.O. Joynagar, P.S. Panchla, Howrah - 711302.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Board of Directors & Key Managerial Persons -->
+            <div class="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">Board of Directors &amp; Key Managerial Persons</h3>
+                        <p class="text-xs text-slate-500">As recorded under Ministry of Corporate Affairs &amp; GST Annexure-B</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500">Resident State: West Bengal</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="w-11 h-11 rounded-xl bg-[#2964F2] text-white font-black text-sm flex items-center justify-center shrink-0">
+                            AH
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-black text-slate-900">Arif Hossain Sekh</h4>
+                            <p class="text-xs font-bold text-[#2964F2]">Managing Director</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">West Bengal, India</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="w-11 h-11 rounded-xl bg-slate-800 text-white font-black text-sm flex items-center justify-center shrink-0">
+                            NP
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-black text-slate-900">Nibedita Parvin</h4>
+                            <p class="text-xs font-bold text-slate-600">Director</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">West Bengal, India</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. CORPORATE HEADQUARTERS & GOVERNANCE CONTACT -->
         <div class="p-8 sm:p-10 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                 <div>
                     <h3 class="text-lg sm:text-xl font-black text-slate-900">Corporate Registered Information</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Sumatra Sales Private Limited • Incorporated Under the Companies Act</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Sumatra Sales Private Limited • CIN: U51909WB2020PTC237800</p>
                 </div>
                 <a href="{{ route('investor.trust') }}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition inline-flex items-center gap-1.5">
                     <span>View Investor Governance Charter</span>
@@ -234,7 +422,7 @@
                 <div class="space-y-1.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Registered Corporate Address</span>
                     <p class="font-bold text-slate-800 text-xs leading-relaxed">
-                        {{ site_setting('office_address', 'Sumatra Sales Private Limited, West Bengal, India') }}
+                        {{ site_setting('office_address', '17, Ranihati - Amta Road, Ranihati, Panchla, Howrah, West Bengal - 711322') }}
                     </p>
                 </div>
                 <div class="space-y-1.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">

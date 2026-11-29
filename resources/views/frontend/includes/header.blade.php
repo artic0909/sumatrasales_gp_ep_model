@@ -168,10 +168,10 @@
                                         <span>Visit ranimatrimonial.com</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
                                     </a>
-                                    <div class="w-full py-1 px-2 rounded-md bg-rose-50 border border-rose-200/80 text-rose-900 text-[9.5px] font-bold flex items-center justify-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse"></span>
-                                        <span>Android App Coming Soon</span>
-                                    </div>
+                                    <a href="https://play.google.com/store/apps/details?id=com.rani.matrimonial&pcampaignid=web_share" target="_blank" rel="noopener noreferrer" class="w-full py-1 px-2 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[9.5px] font-bold flex items-center justify-center gap-1.5 transition" title="Rani Matrimonial App on Google Play">
+                                        <svg class="w-3 h-3 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.793 12 3.61 22.186a2.03 2.03 0 0 1-.36-1.186V3a2.03 2.03 0 0 1 .359-1.186zm11.3 9.072l2.38-2.38-12.02-6.87 9.64 9.25zm0 2.228l-9.64 9.25 12.02-6.87-2.38-2.38zm1.114-1.114l2.96 1.69a1.5 1.5 0 0 0 0-2.614l-2.96 1.69z"/></svg>
+                                        <span>Download Android App</span>
+                                    </a>
                                 </div>
                             </div>
 
@@ -1101,7 +1101,7 @@
                                 <div class="flex flex-wrap gap-1.5 pt-1">
                                     <a href="https://ranimatrimonial.com/" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-rose-700 hover:underline">Website ↗</a>
                                     <span class="text-slate-300">•</span>
-                                    <span class="text-[10px] font-semibold text-slate-500">App coming soon</span>
+                                    <a href="https://play.google.com/store/apps/details?id=com.rani.matrimonial&pcampaignid=web_share" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-slate-700 hover:underline">Android App ↗</a>
                                 </div>
                             </div>
                             <!-- Software & App Development -->

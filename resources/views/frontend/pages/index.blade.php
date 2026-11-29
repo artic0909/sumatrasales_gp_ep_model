@@ -165,11 +165,11 @@
                                 <svg class="w-3.5 h-3.5 stroke-white" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m13.5 6 6 6m0 0-6 6m6-6H3.75" /></svg>
                             </a>
 
-                            <!-- App Status Badge -->
-                            <div class="w-full py-1.5 px-2 rounded-lg bg-rose-50 border border-rose-200/80 text-rose-950 text-[10px] font-bold flex items-center justify-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span>
-                                <span>Android App Coming Soon</span>
-                            </div>
+                            <!-- Play Store App Link -->
+                            <a href="https://play.google.com/store/apps/details?id=com.rani.matrimonial&pcampaignid=web_share" target="_blank" rel="noopener noreferrer" class="w-full py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center gap-1.5 transition shadow-xs group/rmapp" title="Download Rani Matrimonial App on Google Play">
+                                <svg class="w-3.5 h-3.5 text-rose-400 shrink-0 transition-transform" viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.793 12 3.61 22.186a2.03 2.03 0 0 1-.36-1.186V3a2.03 2.03 0 0 1 .359-1.186zm11.3 9.072l2.38-2.38-12.02-6.87 9.64 9.25zm0 2.228l-9.64 9.25 12.02-6.87-2.38-2.38zm1.114-1.114l2.96 1.69a1.5 1.5 0 0 0 0-2.614l-2.96 1.69z"/></svg>
+                                <span>Get Rani Matrimonial on Google Play</span>
+                            </a>
                         </div>
                     </div>
                 </article>

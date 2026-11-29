@@ -123,13 +123,14 @@
                 "name": "Rani Matrimonial",
                 "url": "https://ranimatrimonial.com/",
                 "applicationCategory": "LifestyleApplication",
-                "operatingSystem": "Web (Android App Coming Soon)",
+                "operatingSystem": "Android, Web",
                 "description": "Find Your Perfect Match with 100% verified biodatas, strict family privacy, smart AI matchmaking, and secure in-app communications.",
                 "offers": {
                     "@type": "Offer",
                     "price": "0",
                     "priceCurrency": "INR"
                 },
+                "installUrl": "https://play.google.com/store/apps/details?id=com.rani.matrimonial&pcampaignid=web_share",
                 "publisher": {
                     "@id": "{{ url('/') }}#organization"
                 }
