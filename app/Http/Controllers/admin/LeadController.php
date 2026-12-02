@@ -19,18 +19,24 @@ class LeadController extends Controller
         // Filter by Campaign, Ad Name, or Ad ID (Exact or Fuzzy Match)
         if ($request->filled('campaign') || $request->filled('campaign_id') || $request->filled('ad')) {
             $filter = trim($request->campaign ?: ($request->campaign_id ?: $request->ad));
-            
+            $explicitId = $request->filled('campaign_id') ? trim($request->campaign_id) : null;
+
             // Clean any leading 'Post: "' and trailing quotes/emojis for flexible matching
             $cleanKeyword = preg_replace('/^Post:\s*"/ui', '', $filter);
             $cleanKeyword = trim(trim($cleanKeyword, "\"'\t\n\r\0\x0B"));
 
-            $query->where(function ($q) use ($filter, $cleanKeyword) {
+            $query->where(function ($q) use ($filter, $cleanKeyword, $explicitId) {
                 $q->where('campaign_id', $filter)
                   ->orWhere('ad_id', $filter)
                   ->orWhere('form_id', $filter)
                   ->orWhere('campaign_name', 'like', "%{$filter}%")
                   ->orWhere('ad_name', 'like', "%{$filter}%")
                   ->orWhere('form_name', 'like', "%{$filter}%");
+
+                if ($explicitId && $explicitId !== $filter) {
+                    $q->orWhere('campaign_id', $explicitId)
+                      ->orWhere('ad_id', $explicitId);
+                }
 
                 if (!empty($cleanKeyword) && mb_strlen($cleanKeyword) >= 3) {
                     $subWord = mb_substr($cleanKeyword, 0, 20);
@@ -319,10 +325,22 @@ class LeadController extends Controller
     public function syncPastLeads()
     {
         try {
-            \Illuminate\Support\Facades\Artisan::call('fb:sync-past-leads');
-            $totalLeads = Lead::count();
+            $beforeCount = Lead::count();
+            $exitCode = \Illuminate\Support\Facades\Artisan::call('fb:sync-past-leads');
+            $output = \Illuminate\Support\Facades\Artisan::output();
+            $afterCount = Lead::count();
+            $newlyAdded = max(0, $afterCount - $beforeCount);
 
-            return back()->with('success', "Success! Meta Lead Ads synchronized. Total {$totalLeads} lead(s) currently available in your CRM database.");
+            if ($exitCode !== 0) {
+                return back()->with('error', 'Meta Lead Ads sync failed: ' . trim($output));
+            }
+
+            $syncedCount = 0;
+            if (preg_match('/Total\s+(\d+)\s+new\/updated\s+lead\(s\)\s+synced/i', $output, $m)) {
+                $syncedCount = (int) $m[1];
+            }
+
+            return back()->with('success', "Meta Lead Ads synchronized! Synced {$syncedCount} lead(s) ({$newlyAdded} newly added). Total {$afterCount} lead(s) in CRM.");
         } catch (\Throwable $e) {
             return back()->with('error', 'Exception while syncing past leads: ' . $e->getMessage());
         }

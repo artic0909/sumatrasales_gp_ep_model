@@ -24,15 +24,18 @@ class SyncFacebookPastLeads extends Command
      */
     protected $description = 'Fetch and backfill historical leads from Meta Lead Ads across all pages, ad campaigns & lead forms.';
 
+    protected array $syncErrors = [];
+
     /**
      * Execute the console command.
      */
     public function handle()
     {
-        $rawToken = config('services.facebook.page_access_token') 
-            ?: config('services.facebook.capi_access_token') 
-            ?: env('FB_PAGE_ACCESS_TOKEN') 
-            ?: env('FB_CAPI_ACCESS_TOKEN');
+        // Prefer System User / CAPI token first (has Ad Account + multi-page permissions), fallback to Page token
+        $rawToken = config('services.facebook.capi_access_token')
+            ?: env('FB_CAPI_ACCESS_TOKEN')
+            ?: config('services.facebook.page_access_token')
+            ?: env('FB_PAGE_ACCESS_TOKEN');
 
         if (empty($rawToken)) {
             $this->error('Facebook Access Token is missing in .env (FB_CAPI_ACCESS_TOKEN or FB_PAGE_ACCESS_TOKEN).');
@@ -49,6 +52,19 @@ class SyncFacebookPastLeads extends Command
         $totalSynced = 0;
         $processedLeadIds = [];
         $processedFormIds = [];
+        $discoveredPages = [];
+        $this->syncErrors = [];
+
+        // If user passed --form_id directly, sync it immediately
+        if ($directFormId) {
+            $res = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$directFormId}/leads", $rawToken, [
+                'form_id' => $directFormId,
+            ], $processedLeadIds);
+            $totalSynced += $res['count'];
+            if ($res['success']) {
+                $processedFormIds[] = $directFormId;
+            }
+        }
 
         // -------------------------------------------------------------
         // STRATEGY 1: Fetch all Lead Forms directly from the Ad Account
@@ -69,24 +85,38 @@ class SyncFacebookPastLeads extends Command
                     foreach ($accountForms as $form) {
                         $fId = $form['id'];
                         $fName = $form['name'] ?? 'Lead Form';
-                        $pageName = $form['page']['name'] ?? ($form['page_id'] ?? 'Meta Page');
+                        $formPageId = $form['page']['id'] ?? ($form['page_id'] ?? null);
+                        $pageName = $form['page']['name'] ?? ($formPageId ?? 'Meta Page');
                         $leadsCount = $form['leads_count'] ?? '?';
 
-                        $processedFormIds[] = $fId;
+                        if ($formPageId) {
+                            $discoveredPages[$formPageId] = ['id' => $formPageId, 'name' => $pageName];
+                        }
+
+                        $formToken = $formPageId
+                            ? (FacebookCapiService::resolvePageAccessToken($rawToken, (string)$formPageId) ?: $rawToken)
+                            : $rawToken;
+
                         $this->line("Fetching leads for Form: \"{$fName}\" (Page: {$pageName}, Leads: {$leadsCount})...");
 
-                        $synced = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$fId}/leads", $rawToken, [
+                        $res = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$fId}/leads", $formToken, [
                             'form_id' => $fId,
                             'form_name' => $fName,
-                            'page_id' => $form['page']['id'] ?? ($form['page_id'] ?? null),
+                            'page_id' => $formPageId,
                             'campaign_name' => $fName,
                         ], $processedLeadIds);
 
-                        $totalSynced += $synced;
-                        $this->info("  -> Imported {$synced} lead(s) from \"{$fName}\".");
+                        if ($res['success']) {
+                            $processedFormIds[] = $fId;
+                            $totalSynced += $res['count'];
+                            $this->info("  -> Imported {$res['count']} lead(s) from \"{$fName}\".");
+                        } else {
+                            $this->warn("  -> Could not fetch \"{$fName}\": " . ($res['error'] ?? 'API error'));
+                        }
                     }
                 } else {
-                    $this->line("Ad Account leadgen_forms notice: " . ($formsRes->json('error.message') ?? 'Not supported'));
+                    $errMsg = $formsRes->json('error.message') ?? 'Not supported';
+                    $this->line("Ad Account leadgen_forms notice: " . $errMsg);
                 }
             } catch (\Throwable $e) {
                 $this->warn("Ad account forms scan exception: " . $e->getMessage());
@@ -99,33 +129,84 @@ class SyncFacebookPastLeads extends Command
         if ($actId) {
             $this->info("Scanning all Ads in {$actId} for Direct Ad Leads & Attached Forms...");
             try {
-                $adsResponse = Http::timeout(20)->get("https://graph.facebook.com/v19.0/{$actId}/ads", [
-                    'fields' => 'id,name,campaign{id,name},adset{id,name},creative{id,name,object_story_spec,asset_feed_spec}',
+                $adsNextUrl = "https://graph.facebook.com/v19.0/{$actId}/ads?" . http_build_query([
+                    'fields' => 'id,name,effective_object_story_id,campaign{id,name},adset{id,name},creative{id,name,object_story_spec,asset_feed_spec}',
                     'limit' => 100,
                     'access_token' => $rawToken,
                 ]);
 
-                if ($adsResponse->successful()) {
-                    $ads = $adsResponse->json('data') ?? [];
-                    $this->info("Found " . count($ads) . " ad(s) in Ad Account.");
+                $adPageCount = 0;
+                $allAds = [];
+                while ($adsNextUrl && $adPageCount < 10) {
+                    $adPageCount++;
+                    $adsResponse = Http::timeout(20)->get($adsNextUrl);
+                    if (!$adsResponse->successful()) {
+                        $this->warn("Ad level scan error: " . ($adsResponse->json('error.message') ?? 'HTTP ' . $adsResponse->status()));
+                        break;
+                    }
+                    $allAds = array_merge($allAds, $adsResponse->json('data') ?? []);
+                    $adsNextUrl = $adsResponse->json('paging.next') ?? null;
+                }
 
-                    foreach ($ads as $ad) {
-                        $adId = $ad['id'] ?? null;
-                        $adName = $ad['name'] ?? null;
-                        $campaignId = $ad['campaign']['id'] ?? null;
-                        $campaignName = $ad['campaign']['name'] ?? null;
-                        $adsetId = $ad['adset']['id'] ?? null;
-                        $adsetName = $ad['adset']['name'] ?? null;
+                $this->info("Found " . count($allAds) . " ad(s) in Ad Account.");
 
-                        // Try extracting lead_gen_form_id from creative object_story_spec
-                        $creative = $ad['creative'] ?? [];
-                        $creativeFormId = $creative['object_story_spec']['link_data']['call_to_action']['value']['lead_gen_form_id'] ?? null;
+                foreach ($allAds as $ad) {
+                    $adId = $ad['id'] ?? null;
+                    $adName = $ad['name'] ?? null;
+                    $campaignId = $ad['campaign']['id'] ?? null;
+                    $campaignName = $ad['campaign']['name'] ?? null;
+                    $adsetId = $ad['adset']['id'] ?? null;
+                    $adsetName = $ad['adset']['name'] ?? null;
 
-                        if ($creativeFormId && !in_array($creativeFormId, $processedFormIds)) {
+                    $creative = $ad['creative'] ?? [];
+                    $adPageId = $creative['object_story_spec']['page_id'] ?? null;
+                    if (!$adPageId && !empty($ad['effective_object_story_id']) && str_contains($ad['effective_object_story_id'], '_')) {
+                        $adPageId = explode('_', $ad['effective_object_story_id'])[0];
+                    }
+                    if ($adPageId) {
+                        $discoveredPages[$adPageId] = $discoveredPages[$adPageId] ?? ['id' => $adPageId, 'name' => 'Page ' . $adPageId];
+                    }
+
+                    $adToken = $adPageId
+                        ? (FacebookCapiService::resolvePageAccessToken($rawToken, (string)$adPageId) ?: $rawToken)
+                        : $rawToken;
+
+                    $creativeFormId = $this->extractFormIdFromCreative($creative);
+
+                    if ($creativeFormId && !in_array($creativeFormId, $processedFormIds)) {
+                        $this->line("Found Form {$creativeFormId} in creative for Ad \"{$adName}\"...");
+                        $res = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$creativeFormId}/leads", $adToken, [
+                            'page_id' => $adPageId,
+                            'form_id' => $creativeFormId,
+                            'ad_id' => $adId,
+                            'ad_name' => $adName,
+                            'campaign_id' => $campaignId,
+                            'campaign_name' => $campaignName,
+                            'adset_id' => $adsetId,
+                            'adset_name' => $adsetName,
+                        ], $processedLeadIds);
+                        if ($res['success']) {
                             $processedFormIds[] = $creativeFormId;
-                            $this->line("Found Form {$creativeFormId} in creative for Ad \"{$adName}\"...");
-                            $synced = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$creativeFormId}/leads", $rawToken, [
-                                'form_id' => $creativeFormId,
+                            $totalSynced += $res['count'];
+                        }
+                    }
+
+                    // Also query direct /{ad_id}/leads
+                    if ($adId) {
+                        $this->line("Checking direct leads for Ad: \"{$adName}\" (ID: {$adId})...");
+                        $res = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$adId}/leads", $rawToken, [
+                            'page_id' => $adPageId,
+                            'ad_id' => $adId,
+                            'ad_name' => $adName,
+                            'campaign_id' => $campaignId,
+                            'campaign_name' => $campaignName,
+                            'adset_id' => $adsetId,
+                            'adset_name' => $adsetName,
+                        ], $processedLeadIds);
+
+                        if (!$res['success'] && $adToken !== $rawToken) {
+                            $res = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$adId}/leads", $adToken, [
+                                'page_id' => $adPageId,
                                 'ad_id' => $adId,
                                 'ad_name' => $adName,
                                 'campaign_id' => $campaignId,
@@ -133,25 +214,11 @@ class SyncFacebookPastLeads extends Command
                                 'adset_id' => $adsetId,
                                 'adset_name' => $adsetName,
                             ], $processedLeadIds);
-                            $totalSynced += $synced;
                         }
 
-                        // Also query direct /{ad_id}/leads
-                        if ($adId) {
-                            $this->line("Checking direct leads for Ad: \"{$adName}\" (ID: {$adId})...");
-                            $synced = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$adId}/leads", $rawToken, [
-                                'ad_id' => $adId,
-                                'ad_name' => $adName,
-                                'campaign_id' => $campaignId,
-                                'campaign_name' => $campaignName,
-                                'adset_id' => $adsetId,
-                                'adset_name' => $adsetName,
-                            ], $processedLeadIds);
-
-                            if ($synced > 0) {
-                                $this->info("  -> Found & synced {$synced} lead(s) directly from Ad \"{$adName}\"!");
-                                $totalSynced += $synced;
-                            }
+                        if ($res['count'] > 0) {
+                            $this->info("  -> Found & synced {$res['count']} lead(s) directly from Ad \"{$adName}\"!");
+                            $totalSynced += $res['count'];
                         }
                     }
                 }
@@ -175,14 +242,14 @@ class SyncFacebookPastLeads extends Command
                         $cName = $camp['name'] ?? null;
 
                         if ($cId) {
-                            $synced = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$cId}/leads", $rawToken, [
+                            $res = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$cId}/leads", $rawToken, [
                                 'campaign_id' => $cId,
                                 'campaign_name' => $cName,
                             ], $processedLeadIds);
 
-                            if ($synced > 0) {
-                                $this->info("  -> Found & synced {$synced} lead(s) directly from Campaign \"{$cName}\"!");
-                                $totalSynced += $synced;
+                            if ($res['count'] > 0) {
+                                $this->info("  -> Found & synced {$res['count']} lead(s) directly from Campaign \"{$cName}\"!");
+                                $totalSynced += $res['count'];
                             }
                         }
                     }
@@ -267,41 +334,64 @@ class SyncFacebookPastLeads extends Command
                 }
             }
 
+            foreach ($discoveredPages as $id => $pInfo) {
+                if (!isset($pages[$id])) {
+                    $pages[$id] = $pInfo;
+                }
+            }
+
             $this->info("Discovered " . count($pages) . " Facebook Page(s): " . implode(', ', array_column($pages, 'name')));
         }
 
         // Fetch forms for each discovered page
         foreach ($pages as $pId => $page) {
             $pName = $page['name'] ?? 'Facebook Page';
-            $pToken = $page['access_token'] ?? FacebookCapiService::resolvePageAccessToken($rawToken, $pId);
+            $pToken = $page['access_token'] ?? FacebookCapiService::resolvePageAccessToken($rawToken, (string)$pId);
 
             $this->line("Fetching forms for Page: {$pName} (ID: {$pId})...");
             try {
-                $formsResponse = Http::timeout(15)->get("https://graph.facebook.com/v19.0/{$pId}/leadgen_forms", [
+                $formsNextUrl = "https://graph.facebook.com/v19.0/{$pId}/leadgen_forms?" . http_build_query([
                     'access_token' => $pToken,
                     'limit' => 50,
                 ]);
 
-                if ($formsResponse->successful()) {
+                $formPageLoop = 0;
+                while ($formsNextUrl && $formPageLoop < 10) {
+                    $formPageLoop++;
+                    $formsResponse = Http::timeout(15)->get($formsNextUrl);
+                    if (!$formsResponse->successful()) {
+                        $errMsg = $formsResponse->json('error.message') ?? ('HTTP ' . $formsResponse->status());
+                        $this->warn("  -> Forms fetch error on {$pName}: {$errMsg}");
+                        break;
+                    }
+
                     $forms = $formsResponse->json('data') ?? [];
                     foreach ($forms as $form) {
                         $fId = $form['id'];
                         $fName = $form['name'] ?? 'Instant Form';
 
                         if (!in_array($fId, $processedFormIds)) {
-                            $processedFormIds[] = $fId;
                             $this->line("Checking Form: \"{$fName}\" (ID: {$fId}) on {$pName}...");
-                            $synced = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$fId}/leads", $pToken, [
+                            $res = $this->syncLeadsEndpoint("https://graph.facebook.com/v19.0/{$fId}/leads", $pToken, [
                                 'page_id' => $pId,
                                 'form_id' => $fId,
                                 'form_name' => $fName,
                                 'campaign_name' => $fName,
                             ], $processedLeadIds);
-                            $totalSynced += $synced;
+                            if ($res['success']) {
+                                $processedFormIds[] = $fId;
+                                $totalSynced += $res['count'];
+                            } else {
+                                $this->warn("  -> Form \"{$fName}\" error: " . ($res['error'] ?? 'API error'));
+                            }
                         }
                     }
+
+                    $formsNextUrl = $formsResponse->json('paging.next') ?? null;
                 }
-            } catch (\Throwable $e) {}
+            } catch (\Throwable $e) {
+                $this->warn("Page forms exception ({$pName}): " . $e->getMessage());
+            }
         }
 
         $totalInDatabase = Lead::count();
@@ -314,11 +404,37 @@ class SyncFacebookPastLeads extends Command
     }
 
     /**
-     * Download and paginate leads from any Meta Graph API leads endpoint.
+     * Extract lead_gen_form_id from any Meta Ad creative structure (link, video, photo, template, or dynamic asset feed).
      */
-    private function syncLeadsEndpoint(string $endpointUrl, string $token, array $defaultAttribution, array &$processedLeadIds): int
+    private function extractFormIdFromCreative(array $creative): ?string
+    {
+        $spec = $creative['object_story_spec'] ?? [];
+        foreach (['link_data', 'video_data', 'photo_data', 'template_data'] as $key) {
+            if (!empty($spec[$key]['call_to_action']['value']['lead_gen_form_id'])) {
+                return (string)$spec[$key]['call_to_action']['value']['lead_gen_form_id'];
+            }
+        }
+
+        $ctas = $creative['asset_feed_spec']['call_to_actions'] ?? [];
+        foreach ($ctas as $cta) {
+            if (!empty($cta['value']['lead_gen_form_id'])) {
+                return (string)$cta['value']['lead_gen_form_id'];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Download and paginate leads from any Meta Graph API leads endpoint.
+     *
+     * @return array{count:int, success:bool, error:?string}
+     */
+    private function syncLeadsEndpoint(string $endpointUrl, string $token, array $defaultAttribution, array &$processedLeadIds): array
     {
         $count = 0;
+        $hadSuccess = false;
+        $lastError = null;
         $separator = str_contains($endpointUrl, '?') ? '&' : '?';
         $nextUrl = "{$endpointUrl}{$separator}fields=id,created_time,ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,form_id,is_organic,field_data&access_token={$token}&limit=100";
         $pageLimit = 25; // Up to 2,500 leads
@@ -329,9 +445,12 @@ class SyncFacebookPastLeads extends Command
             try {
                 $response = Http::timeout(25)->get($nextUrl);
                 if (!$response->successful()) {
+                    $lastError = $response->json('error.message') ?? ('HTTP ' . $response->status());
+                    Log::warning("[FB Sync Leads] Endpoint failed ({$endpointUrl}): {$lastError}");
                     break;
                 }
 
+                $hadSuccess = true;
                 $data = $response->json();
                 $leads = $data['data'] ?? [];
 
@@ -377,26 +496,29 @@ class SyncFacebookPastLeads extends Command
 
                     $finalCampaignName = $campaignName ?: ($adName ?: ($formName ?: 'Meta Lead Campaign'));
 
-                    Lead::updateOrCreate(
-                        ['fb_leadgen_id' => $leadgenId],
-                        [
-                            'page_id'       => $defaultAttribution['page_id'] ?? '1310217108840460',
-                            'form_id'       => $formId,
-                            'form_name'     => $formName,
-                            'ad_id'         => $adId,
-                            'ad_name'       => $adName,
-                            'adset_id'      => $adsetId,
-                            'adset_name'    => $adsetName,
-                            'campaign_id'   => $campaignId,
-                            'campaign_name' => $finalCampaignName,
-                            'name'          => $fullName,
-                            'email'         => $email,
-                            'phone'         => $phone,
-                            'status'        => 'new',
-                            'raw_data'      => $leadItem,
-                            'created_at'    => $createdAt,
-                        ]
-                    );
+                    $existing = Lead::where('fb_leadgen_id', $leadgenId)->first();
+                    $attributes = [
+                        'page_id'       => $defaultAttribution['page_id'] ?? ($existing->page_id ?? '1310217108840460'),
+                        'form_id'       => $formId ?: ($existing->form_id ?? null),
+                        'form_name'     => $formName ?: ($existing->form_name ?? null),
+                        'ad_id'         => $adId ?: ($existing->ad_id ?? null),
+                        'ad_name'       => $adName ?: ($existing->ad_name ?? null),
+                        'adset_id'      => $adsetId ?: ($existing->adset_id ?? null),
+                        'adset_name'    => $adsetName ?: ($existing->adset_name ?? null),
+                        'campaign_id'   => $campaignId ?: ($existing->campaign_id ?? null),
+                        'campaign_name' => $finalCampaignName,
+                        'name'          => $fullName ?: ($existing->name ?? null),
+                        'email'         => $email ?: ($existing->email ?? null),
+                        'phone'         => $phone ?: ($existing->phone ?? null),
+                        'raw_data'      => $leadItem,
+                        'created_at'    => $createdAt,
+                    ];
+
+                    if (!$existing) {
+                        $attributes['status'] = 'new';
+                    }
+
+                    Lead::updateOrCreate(['fb_leadgen_id' => $leadgenId], $attributes);
 
                     $processedLeadIds[$leadgenId] = true;
                     $count++;
@@ -404,10 +526,16 @@ class SyncFacebookPastLeads extends Command
 
                 $nextUrl = $data['paging']['next'] ?? null;
             } catch (\Throwable $e) {
+                $lastError = $e->getMessage();
+                Log::warning("[FB Sync Leads] Exception ({$endpointUrl}): {$lastError}");
                 break;
             }
         }
 
-        return $count;
+        return [
+            'count' => $count,
+            'success' => $hadSuccess,
+            'error' => $lastError,
+        ];
     }
 }
