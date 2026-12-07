@@ -54,13 +54,8 @@ class TwilioWhatsAppService
 
         $payload = array_merge(['To' => $to], $messageParams);
 
-        $isTemplate = !empty($messageParams['ContentSid']);
-
-        // For ContentSid templates, Twilio recommends MessagingServiceSid if configured;
-        // otherwise use From (whatsapp:+...)
-        if ($isTemplate && !empty($messagingServiceSid)) {
-            $payload['MessagingServiceSid'] = trim($messagingServiceSid);
-        } elseif (!empty($fromNumber)) {
+        // Always prefer explicit From number so Twilio never picks another sender (e.g. Rani Matrimonial) from the Messaging Service pool
+        if (!empty($fromNumber)) {
             $payload['From'] = self::formatWhatsAppNumber($fromNumber);
         } elseif (!empty($messagingServiceSid)) {
             $payload['MessagingServiceSid'] = trim($messagingServiceSid);
@@ -78,22 +73,6 @@ class TwilioWhatsAppService
                 ->asForm()
                 ->timeout(15)
                 ->post($endpoint, $payload);
-
-            // If MessagingServiceSid failed (e.g. sender not in pool yet) and we have From, retry once with From
-            if (!$response->successful() && isset($payload['MessagingServiceSid']) && !empty($fromNumber)) {
-                $retryPayload = $payload;
-                unset($retryPayload['MessagingServiceSid']);
-                $retryPayload['From'] = self::formatWhatsAppNumber($fromNumber);
-
-                $retryResponse = Http::withBasicAuth($authSid, $authToken)
-                    ->asForm()
-                    ->timeout(15)
-                    ->post($endpoint, $retryPayload);
-
-                if ($retryResponse->successful()) {
-                    $response = $retryResponse;
-                }
-            }
 
             if ($response->successful()) {
                 $data = $response->json();
