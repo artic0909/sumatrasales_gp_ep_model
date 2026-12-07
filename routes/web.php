@@ -29,5 +29,11 @@ Route::post('/facebook/webhook', [\App\Http\Controllers\FacebookWebhookControlle
 Route::get('/api/facebook/webhook', [\App\Http\Controllers\FacebookWebhookController::class, 'verify']);
 Route::post('/api/facebook/webhook', [\App\Http\Controllers\FacebookWebhookController::class, 'handle']);
 
+// Twilio WhatsApp Webhook Endpoints
+Route::match(['get', 'post'], '/twilio/whatsapp/webhook', [\App\Http\Controllers\TwilioWebhookController::class, 'incoming'])->name('twilio.whatsapp.webhook');
+Route::match(['get', 'post'], '/api/twilio/whatsapp/webhook', [\App\Http\Controllers\TwilioWebhookController::class, 'incoming']);
+Route::match(['get', 'post'], '/twilio/whatsapp/status', [\App\Http\Controllers\TwilioWebhookController::class, 'status'])->name('twilio.whatsapp.status');
+Route::match(['get', 'post'], '/api/twilio/whatsapp/status', [\App\Http\Controllers\TwilioWebhookController::class, 'status']);
+
 require __DIR__.'/settings.php';
 require __DIR__.'/admin-routes.php';

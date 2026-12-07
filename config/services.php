@@ -43,4 +43,13 @@ return [
         'ad_account_id' => env('FB_AD_ACCOUNT_ID'),
     ],
 
+    'twilio' => [
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'sid' => env('TWILIO_SID', env('TWILIO_ACCOUNT_SID')),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'whatsapp_number' => env('TWILIO_WHATSAPP_NUMBER'),
+        'whatsapp_account_id' => env('TWILIO_WHATSAPP_ACCOUNT_ID'),
+        'messaging_service_sid' => env('TWILIO_MESSAGING_SERVICE_SID'),
+    ],
+
 ];

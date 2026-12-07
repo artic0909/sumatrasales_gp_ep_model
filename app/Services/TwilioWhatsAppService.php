@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class TwilioWhatsAppService
+{
+    /**
+     * Send a WhatsApp message via Twilio REST API.
+     *
+     * @param string $toPhone Recipient phone number (with or without 'whatsapp:' prefix)
+     * @param string $body Message body
+     * @param string|null $statusCallbackUrl Optional status callback URL
+     * @return array{success:bool, sid:?string, error:?string, response:?array}
+     */
+    public static function sendMessage(string $toPhone, string $body, ?string $statusCallbackUrl = null): array
+    {
+        $accountSid = config('services.twilio.account_sid');
+        $authSid = config('services.twilio.sid') ?: $accountSid;
+        $authToken = config('services.twilio.auth_token');
+        $fromNumber = config('services.twilio.whatsapp_number');
+        $messagingServiceSid = config('services.twilio.messaging_service_sid');
+
+        if (empty($accountSid) || empty($authSid) || empty($authToken)) {
+            $msg = 'Twilio credentials missing in .env (TWILIO_ACCOUNT_SID / TWILIO_SID / TWILIO_AUTH_TOKEN).';
+            Log::warning('[Twilio WhatsApp] ' . $msg);
+            return ['success' => false, 'sid' => null, 'error' => $msg, 'response' => null];
+        }
+
+        $to = self::formatWhatsAppNumber($toPhone);
+        if (empty($to)) {
+            return ['success' => false, 'sid' => null, 'error' => 'Invalid recipient phone number.', 'response' => null];
+        }
+
+        $payload = [
+            'To' => $to,
+            'Body' => $body,
+        ];
+
+        if (!empty($fromNumber)) {
+            $payload['From'] = str_starts_with($fromNumber, 'whatsapp:') ? $fromNumber : ('whatsapp:' . $fromNumber);
+        } elseif (!empty($messagingServiceSid)) {
+            $payload['MessagingServiceSid'] = $messagingServiceSid;
+        } else {
+            return ['success' => false, 'sid' => null, 'error' => 'TWILIO_WHATSAPP_NUMBER or TWILIO_MESSAGING_SERVICE_SID is required.', 'response' => null];
+        }
+
+        if (!empty($statusCallbackUrl)) {
+            $payload['StatusCallback'] = $statusCallbackUrl;
+        }
+
+        try {
+            $response = Http::withBasicAuth($authSid, $authToken)
+                ->asForm()
+                ->timeout(15)
+                ->post("https://api.twilio.com/2010-04-01/Accounts/{$accountSid}/Messages.json", $payload);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'success' => true,
+                    'sid' => $data['sid'] ?? null,
+                    'error' => null,
+                    'response' => $data,
+                ];
+            }
+
+            $err = $response->json('message') ?? ('HTTP ' . $response->status());
+            Log::warning('[Twilio WhatsApp] Send failed: ' . $err, ['status' => $response->status(), 'body' => $response->body()]);
+
+            return [
+                'success' => false,
+                'sid' => null,
+                'error' => $err,
+                'response' => $response->json(),
+            ];
+        } catch (\Throwable $e) {
+            Log::error('[Twilio WhatsApp] Exception: ' . $e->getMessage());
+            return ['success' => false, 'sid' => null, 'error' => $e->getMessage(), 'response' => null];
+        }
+    }
+
+    /**
+     * Normalize a phone number to Twilio WhatsApp format (whatsapp:+...).
+     */
+    public static function formatWhatsAppNumber(string $phone): string
+    {
+        $clean = trim(str_ireplace('whatsapp:', '', $phone));
+        $digits = preg_replace('/[^0-9+]/', '', $clean);
+        if (empty($digits)) {
+            return '';
+        }
+
+        if (!str_starts_with($digits, '+')) {
+            // Default to India (+91) for 10-digit numbers
+            if (strlen($digits) === 10) {
+                $digits = '+91' . $digits;
+            } else {
+                $digits = '+' . $digits;
+            }
+        }
+
+        return 'whatsapp:' . $digits;
+    }
+}

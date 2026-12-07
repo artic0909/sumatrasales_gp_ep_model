@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'facebook/webhook/*',
             'api/facebook/webhook',
             'api/facebook/webhook/*',
+            'twilio/*',
+            'api/twilio/*',
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request) {
