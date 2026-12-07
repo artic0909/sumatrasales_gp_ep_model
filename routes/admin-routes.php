@@ -82,6 +82,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/leads/bulk-delete', [LeadController::class, 'bulkDestroy'])->name('leads.bulkDestroy');
         Route::delete('/leads/{id}', [LeadController::class, 'destroy'])->name('leads.destroy');
 
+        // Twilio WhatsApp Test
+        Route::get('/whatsapp-test', [\App\Http\Controllers\TwilioWebhookController::class, 'testForm'])->name('whatsapp.test');
+        Route::post('/whatsapp-test', [\App\Http\Controllers\TwilioWebhookController::class, 'sendTest'])->name('whatsapp.test.send');
+
         // Admin Profile & Settings
         Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     });

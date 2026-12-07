@@ -105,4 +105,47 @@ class TwilioWebhookController extends Controller
 
         return response()->json(['received' => true]);
     }
+
+    /**
+     * Show quick Twilio WhatsApp template test page.
+     */
+    public function testForm()
+    {
+        return view('admin.whatsapp_test');
+    }
+
+    /**
+     * Send a test WhatsApp template message using Twilio ContentSid.
+     */
+    public function sendTest(Request $request)
+    {
+        $request->validate([
+            'phone' => 'required|string|min:8|max:25',
+            'content_sid' => 'nullable|string|max:64',
+            'variables' => 'nullable|string',
+        ]);
+
+        $contentSid = trim((string) ($request->input('content_sid') ?: 'HX34c7e66e377094a15db9e62e930deebf'));
+        $variables = [];
+        if ($request->filled('variables')) {
+            $decoded = json_decode($request->input('variables'), true);
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+                return back()->withInput()->with('error', 'Invalid JSON format in Variables field.');
+            }
+            $variables = $decoded;
+        }
+
+        $result = \App\Services\TwilioWhatsAppService::sendTemplate(
+            $request->input('phone'),
+            $contentSid,
+            $variables,
+            url('/twilio/whatsapp/status')
+        );
+
+        if ($result['success']) {
+            return back()->withInput()->with('success', 'WhatsApp template sent! Message SID: ' . ($result['sid'] ?? 'N/A'));
+        }
+
+        return back()->withInput()->with('error', 'Twilio Error: ' . ($result['error'] ?? 'Unknown error'));
+    }
 }

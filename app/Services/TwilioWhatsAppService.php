@@ -8,14 +8,32 @@ use Illuminate\Support\Facades\Log;
 class TwilioWhatsAppService
 {
     /**
-     * Send a WhatsApp message via Twilio REST API.
-     *
-     * @param string $toPhone Recipient phone number (with or without 'whatsapp:' prefix)
-     * @param string $body Message body
-     * @param string|null $statusCallbackUrl Optional status callback URL
-     * @return array{success:bool, sid:?string, error:?string, response:?array}
+     * Send a free-form WhatsApp message via Twilio REST API.
      */
     public static function sendMessage(string $toPhone, string $body, ?string $statusCallbackUrl = null): array
+    {
+        return self::dispatchTwilioMessage($toPhone, ['Body' => $body], $statusCallbackUrl);
+    }
+
+    /**
+     * Send a WhatsApp Content Template message via Twilio REST API.
+     */
+    public static function sendTemplate(string $toPhone, string $contentSid, array $contentVariables = [], ?string $statusCallbackUrl = null): array
+    {
+        $extra = ['ContentSid' => trim($contentSid)];
+        if (!empty($contentVariables)) {
+            $extra['ContentVariables'] = json_encode($contentVariables);
+        }
+
+        return self::dispatchTwilioMessage($toPhone, $extra, $statusCallbackUrl);
+    }
+
+    /**
+     * Shared dispatcher for Twilio WhatsApp REST API messages.
+     *
+     * @return array{success:bool, sid:?string, error:?string, response:?array}
+     */
+    private static function dispatchTwilioMessage(string $toPhone, array $messageParams, ?string $statusCallbackUrl = null): array
     {
         $accountSid = config('services.twilio.account_sid');
         $authSid = config('services.twilio.sid') ?: $accountSid;
@@ -34,10 +52,7 @@ class TwilioWhatsAppService
             return ['success' => false, 'sid' => null, 'error' => 'Invalid recipient phone number.', 'response' => null];
         }
 
-        $payload = [
-            'To' => $to,
-            'Body' => $body,
-        ];
+        $payload = array_merge(['To' => $to], $messageParams);
 
         if (!empty($fromNumber)) {
             $payload['From'] = str_starts_with($fromNumber, 'whatsapp:') ? $fromNumber : ('whatsapp:' . $fromNumber);
