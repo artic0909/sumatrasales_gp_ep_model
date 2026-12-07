@@ -9,8 +9,13 @@
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-wider border border-emerald-200">
                 Twilio WhatsApp Sandbox / Live Test
             </span>
-            <h1 class="text-xl font-black text-slate-900 mt-1">Send Test WhatsApp (`sspl_test`)</h1>
-            <p class="text-xs text-slate-500">From: <span class="font-semibold text-slate-700">{{ config('services.twilio.whatsapp_number') }}</span></p>
+            <h1 class="text-xl font-black text-slate-900 mt-1">Send Test WhatsApp (sspl_test)</h1>
+            <p class="text-xs text-slate-500">
+                From: <span class="font-semibold text-slate-700">{{ config('services.twilio.whatsapp_number') }}</span>
+                @if(config('services.twilio.messaging_service_sid'))
+                    &bull; Service: <span class="font-mono text-slate-700">{{ config('services.twilio.messaging_service_sid') }}</span>
+                @endif
+            </p>
         </div>
         <a href="{{ route('admin.leads.index') }}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
             &larr; Back to Leads

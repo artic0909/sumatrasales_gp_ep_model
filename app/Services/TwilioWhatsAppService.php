@@ -54,10 +54,16 @@ class TwilioWhatsAppService
 
         $payload = array_merge(['To' => $to], $messageParams);
 
-        if (!empty($fromNumber)) {
-            $payload['From'] = str_starts_with($fromNumber, 'whatsapp:') ? $fromNumber : ('whatsapp:' . $fromNumber);
+        $isTemplate = !empty($messageParams['ContentSid']);
+
+        // For ContentSid templates, Twilio recommends MessagingServiceSid if configured;
+        // otherwise use From (whatsapp:+...)
+        if ($isTemplate && !empty($messagingServiceSid)) {
+            $payload['MessagingServiceSid'] = trim($messagingServiceSid);
+        } elseif (!empty($fromNumber)) {
+            $payload['From'] = self::formatWhatsAppNumber($fromNumber);
         } elseif (!empty($messagingServiceSid)) {
-            $payload['MessagingServiceSid'] = $messagingServiceSid;
+            $payload['MessagingServiceSid'] = trim($messagingServiceSid);
         } else {
             return ['success' => false, 'sid' => null, 'error' => 'TWILIO_WHATSAPP_NUMBER or TWILIO_MESSAGING_SERVICE_SID is required.', 'response' => null];
         }
@@ -67,10 +73,27 @@ class TwilioWhatsAppService
         }
 
         try {
+            $endpoint = "https://api.twilio.com/2010-04-01/Accounts/{$accountSid}/Messages.json";
             $response = Http::withBasicAuth($authSid, $authToken)
                 ->asForm()
                 ->timeout(15)
-                ->post("https://api.twilio.com/2010-04-01/Accounts/{$accountSid}/Messages.json", $payload);
+                ->post($endpoint, $payload);
+
+            // If MessagingServiceSid failed (e.g. sender not in pool yet) and we have From, retry once with From
+            if (!$response->successful() && isset($payload['MessagingServiceSid']) && !empty($fromNumber)) {
+                $retryPayload = $payload;
+                unset($retryPayload['MessagingServiceSid']);
+                $retryPayload['From'] = self::formatWhatsAppNumber($fromNumber);
+
+                $retryResponse = Http::withBasicAuth($authSid, $authToken)
+                    ->asForm()
+                    ->timeout(15)
+                    ->post($endpoint, $retryPayload);
+
+                if ($retryResponse->successful()) {
+                    $response = $retryResponse;
+                }
+            }
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -83,12 +106,14 @@ class TwilioWhatsAppService
             }
 
             $err = $response->json('message') ?? ('HTTP ' . $response->status());
-            Log::warning('[Twilio WhatsApp] Send failed: ' . $err, ['status' => $response->status(), 'body' => $response->body()]);
+            $code = $response->json('code');
+            $fullErr = $code ? "[Code {$code}] {$err}" : $err;
+            Log::warning('[Twilio WhatsApp] Send failed: ' . $fullErr, ['status' => $response->status(), 'body' => $response->body()]);
 
             return [
                 'success' => false,
                 'sid' => null,
-                'error' => $err,
+                'error' => $fullErr,
                 'response' => $response->json(),
             ];
         } catch (\Throwable $e) {
