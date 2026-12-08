@@ -404,6 +404,12 @@
                             <!-- Actions -->
                             <td class="py-3.5 px-4 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button"
+                                        onclick="openWhatsAppModal({{ $lead->id }}, '{{ addslashes($lead->name ?? 'Lead #' . $lead->id) }}', '{{ addslashes($lead->phone ?? '') }}')"
+                                        class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 hover:text-emerald-700 transition cursor-pointer"
+                                        title="Send WhatsApp Message">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.141-.203-1.219-1.625-1.219-3.094 0-1.469.766-2.188 1.047-2.484.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.094.203-.156.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.484.297.141.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.5.234.578.359.078.125.078.734-.172 1.438z"/></svg>
+                                    </button>
                                     <a href="{{ route('admin.leads.show', $lead->id) }}" class="p-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-500 hover:text-blue-600 transition" title="View Lead Details">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
                                     </a>
@@ -628,6 +634,7 @@
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeFollowupModal();
+            closeWhatsAppModal();
         }
     });
 
@@ -970,6 +977,155 @@
         </div>
     </div>
 </div>
+
+<!-- WHATSAPP BRAND SELECTION MODAL -->
+<div id="lead-whatsapp-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden animate-fade-in" aria-modal="true" role="dialog">
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-left">
+        <!-- Header -->
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/40">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.141-.203-1.219-1.625-1.219-3.094 0-1.469.766-2.188 1.047-2.484.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.094.203-.156.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.484.297.141.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.5.234.578.359.078.125.078.734-.172 1.438z"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-black text-slate-900" id="wa-modal-lead-name">Lead Name</h3>
+                    <p class="text-[11px] font-medium text-slate-500" id="wa-modal-lead-phone">Phone number</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeWhatsAppModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-4 space-y-3">
+            <div>
+                <label class="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-2">Choose Brand *</label>
+                <div class="grid grid-cols-2 gap-2" id="wa-brand-options">
+                    @php
+                        $waBrands = [
+                            ['key' => 'sspl', 'label' => 'SSPL', 'sub' => 'Sumatra Sales'],
+                            ['key' => 'doctorwala_patient', 'label' => 'Doctorwala Patient', 'sub' => 'Healthcare Patient'],
+                            ['key' => 'doctorwala_partner', 'label' => 'Doctorwala Partner', 'sub' => 'Clinic / Partner'],
+                            ['key' => 'rani_matrimonial', 'label' => 'Rani Matrimonial', 'sub' => 'Matrimonial'],
+                            ['key' => 'schoolwala', 'label' => 'Schoolwala', 'sub' => 'Education'],
+                            ['key' => 'geofence', 'label' => 'Geofence', 'sub' => 'Geofence'],
+                        ];
+                    @endphp
+                    @foreach($waBrands as $brand)
+                        <label class="wa-brand-card flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 cursor-pointer transition">
+                            <input type="radio" name="wa_brand" value="{{ $brand['key'] }}" data-label="{{ $brand['label'] }}" onchange="togglePartnerSubOptions()" class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
+                            <div class="leading-tight">
+                                <div class="text-xs font-bold text-slate-800">{{ $brand['label'] }}</div>
+                                <div class="text-[10px] text-slate-400">{{ $brand['sub'] }}</div>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Doctorwala Partner Sub-options (shown only when Doctorwala Partner is chosen) -->
+            <div id="wa-partner-suboptions" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <label class="block text-[11px] font-black uppercase tracking-wider text-slate-600">Doctorwala Partner Type *</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                        <input type="radio" name="wa_partner_type" value="opd" data-label="OPD" class="text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-xs font-bold text-slate-800">OPD</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                        <input type="radio" name="wa_partner_type" value="pathology" data-label="Pathology" class="text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-xs font-bold text-slate-800">Pathology</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                        <input type="radio" name="wa_partner_type" value="doctor" data-label="Doctor" class="text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-xs font-bold text-slate-800">Doctor</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="wa-modal-alert" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="p-3.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-end gap-2">
+            <button type="button" onclick="closeWhatsAppModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
+                Cancel
+            </button>
+            <button type="button" id="wa-send-btn" onclick="submitWhatsAppBrandModal()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                Send WhatsApp
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentWaLead = { id: null, name: '', phone: '' };
+
+    function openWhatsAppModal(leadId, name, phone) {
+        currentWaLead = { id: leadId, name: name || ('Lead #' + leadId), phone: phone || '' };
+        document.getElementById('wa-modal-lead-name').textContent = currentWaLead.name;
+        document.getElementById('wa-modal-lead-phone').textContent = currentWaLead.phone ? currentWaLead.phone : 'No phone number available';
+
+        document.querySelectorAll('input[name="wa_brand"]').forEach(el => el.checked = false);
+        document.querySelectorAll('input[name="wa_partner_type"]').forEach(el => el.checked = false);
+        document.getElementById('wa-partner-suboptions').classList.add('hidden');
+
+        const alertBox = document.getElementById('wa-modal-alert');
+        alertBox.classList.add('hidden');
+        alertBox.textContent = '';
+
+        document.getElementById('lead-whatsapp-modal').classList.remove('hidden');
+    }
+
+    function togglePartnerSubOptions() {
+        const selected = document.querySelector('input[name="wa_brand"]:checked');
+        const subBox = document.getElementById('wa-partner-suboptions');
+        if (selected && selected.value === 'doctorwala_partner') {
+            subBox.classList.remove('hidden');
+        } else {
+            subBox.classList.add('hidden');
+            document.querySelectorAll('input[name="wa_partner_type"]').forEach(el => el.checked = false);
+        }
+    }
+
+    function closeWhatsAppModal() {
+        const modal = document.getElementById('lead-whatsapp-modal');
+        if (modal) modal.classList.add('hidden');
+        currentWaLead = { id: null, name: '', phone: '' };
+    }
+
+    function submitWhatsAppBrandModal() {
+        const selected = document.querySelector('input[name="wa_brand"]:checked');
+        const alertBox = document.getElementById('wa-modal-alert');
+        alertBox.classList.remove('hidden', 'bg-amber-50', 'text-amber-800', 'border', 'border-amber-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+
+        if (!currentWaLead.phone) {
+            alertBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+            alertBox.textContent = 'This lead does not have a valid phone number.';
+            return;
+        }
+
+        if (!selected) {
+            alertBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+            alertBox.textContent = 'Please select a brand first.';
+            return;
+        }
+
+        let brandLabel = selected.getAttribute('data-label');
+        if (selected.value === 'doctorwala_partner') {
+            const partnerType = document.querySelector('input[name="wa_partner_type"]:checked');
+            if (!partnerType) {
+                alertBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+                alertBox.textContent = 'Please choose a Doctorwala Partner type (OPD, Pathology, or Doctor).';
+                return;
+            }
+            brandLabel += ` - ${partnerType.getAttribute('data-label')}`;
+        }
+
+        alertBox.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+        alertBox.textContent = `Selected "${brandLabel}" for ${currentWaLead.name} (${currentWaLead.phone}). Template SIDs & sending logic will be connected next.`;
+    }
+</script>
 
 @endsection
 
