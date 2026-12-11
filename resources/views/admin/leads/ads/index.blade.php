@@ -1027,18 +1027,37 @@
             <!-- Doctorwala Partner Sub-options (shown only when Doctorwala Partner is chosen) -->
             <div id="wa-partner-suboptions" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <label class="block text-[11px] font-black uppercase tracking-wider text-slate-600">Doctorwala Partner Type *</label>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2">
                     <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
-                        <input type="radio" name="wa_partner_type" value="opd" data-label="OPD" class="text-emerald-600 focus:ring-emerald-500">
+                        <input type="radio" name="wa_partner_type" value="opd" data-label="OPD" onchange="updateLanguageOptionsVisibility()" class="text-emerald-600 focus:ring-emerald-500">
                         <span class="text-xs font-bold text-slate-800">OPD</span>
                     </label>
                     <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
-                        <input type="radio" name="wa_partner_type" value="pathology" data-label="Pathology" class="text-emerald-600 focus:ring-emerald-500">
+                        <input type="radio" name="wa_partner_type" value="pathology" data-label="Pathology" onchange="updateLanguageOptionsVisibility()" class="text-emerald-600 focus:ring-emerald-500">
                         <span class="text-xs font-bold text-slate-800">Pathology</span>
                     </label>
                     <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
-                        <input type="radio" name="wa_partner_type" value="doctor" data-label="Doctor" class="text-emerald-600 focus:ring-emerald-500">
+                        <input type="radio" name="wa_partner_type" value="opd_pathology" data-label="OPD & Pathology" onchange="updateLanguageOptionsVisibility()" class="text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-xs font-bold text-slate-800">OPD &amp; Pathology</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                        <input type="radio" name="wa_partner_type" value="doctor" data-label="Doctor" onchange="updateLanguageOptionsVisibility()" class="text-emerald-600 focus:ring-emerald-500">
                         <span class="text-xs font-bold text-slate-800">Doctor</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Language Selection (English / Bengali) -->
+            <div id="wa-language-options" class="hidden p-3 rounded-xl bg-emerald-50/40 border border-emerald-200 space-y-2">
+                <label class="block text-[11px] font-black uppercase tracking-wider text-slate-600">Choose Language *</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                        <input type="radio" name="wa_language" value="english" data-label="English" class="text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-xs font-bold text-slate-800">English</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                        <input type="radio" name="wa_language" value="bengali" data-label="Bengali" class="text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-xs font-bold text-slate-800">Bengali (বাংলা)</span>
                     </label>
                 </div>
             </div>
@@ -1068,7 +1087,9 @@
 
         document.querySelectorAll('input[name="wa_brand"]').forEach(el => el.checked = false);
         document.querySelectorAll('input[name="wa_partner_type"]').forEach(el => el.checked = false);
+        document.querySelectorAll('input[name="wa_language"]').forEach(el => el.checked = false);
         document.getElementById('wa-partner-suboptions').classList.add('hidden');
+        document.getElementById('wa-language-options').classList.add('hidden');
 
         const alertBox = document.getElementById('wa-modal-alert');
         alertBox.classList.add('hidden');
@@ -1085,6 +1106,30 @@
         } else {
             subBox.classList.add('hidden');
             document.querySelectorAll('input[name="wa_partner_type"]').forEach(el => el.checked = false);
+        }
+        updateLanguageOptionsVisibility();
+    }
+
+    function updateLanguageOptionsVisibility() {
+        const selectedBrand = document.querySelector('input[name="wa_brand"]:checked');
+        const langBox = document.getElementById('wa-language-options');
+
+        if (!selectedBrand) {
+            langBox.classList.add('hidden');
+            document.querySelectorAll('input[name="wa_language"]').forEach(el => el.checked = false);
+            return;
+        }
+
+        if (selectedBrand.value === 'doctorwala_partner') {
+            const partnerType = document.querySelector('input[name="wa_partner_type"]:checked');
+            if (partnerType) {
+                langBox.classList.remove('hidden');
+            } else {
+                langBox.classList.add('hidden');
+                document.querySelectorAll('input[name="wa_language"]').forEach(el => el.checked = false);
+            }
+        } else {
+            langBox.classList.remove('hidden');
         }
     }
 
@@ -1116,14 +1161,22 @@
             const partnerType = document.querySelector('input[name="wa_partner_type"]:checked');
             if (!partnerType) {
                 alertBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
-                alertBox.textContent = 'Please choose a Doctorwala Partner type (OPD, Pathology, or Doctor).';
+                alertBox.textContent = 'Please choose a Doctorwala Partner type (OPD, Pathology, OPD & Pathology, or Doctor).';
                 return;
             }
             brandLabel += ` - ${partnerType.getAttribute('data-label')}`;
         }
 
+        const language = document.querySelector('input[name="wa_language"]:checked');
+        if (!language) {
+            alertBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+            alertBox.textContent = 'Please select a language (English or Bengali).';
+            return;
+        }
+
+        const langLabel = language.getAttribute('data-label');
         alertBox.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
-        alertBox.textContent = `Selected "${brandLabel}" for ${currentWaLead.name} (${currentWaLead.phone}). Template SIDs & sending logic will be connected next.`;
+        alertBox.textContent = `Selected "${brandLabel} (${langLabel})" for ${currentWaLead.name} (${currentWaLead.phone}). Template SIDs & sending logic will be connected next.`;
     }
 </script>
 
