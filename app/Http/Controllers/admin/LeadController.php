@@ -16,9 +16,24 @@ class LeadController extends Controller
     {
         $query = Lead::query();
 
+        $decodedCampaignRef = null;
+        if ($request->filled('campaign_ref')) {
+            $b64 = strtr(trim($request->campaign_ref), '-_', '+/');
+            $pad = strlen($b64) % 4;
+            if ($pad) {
+                $b64 .= str_repeat('=', 4 - $pad);
+            }
+            $decoded = base64_decode($b64, true);
+            if ($decoded !== false && $decoded !== '') {
+                $decodedCampaignRef = $decoded;
+            }
+        }
+
+        $activeCampaignLabel = $request->campaign ?: ($decodedCampaignRef ?: ($request->ad ?: $request->campaign_id));
+
         // Filter by Campaign, Ad Name, or Ad ID (Exact or Fuzzy Match)
-        if ($request->filled('campaign') || $request->filled('campaign_id') || $request->filled('ad')) {
-            $filter = trim($request->campaign ?: ($request->campaign_id ?: $request->ad));
+        if ($request->filled('campaign') || $decodedCampaignRef || $request->filled('campaign_id') || $request->filled('ad')) {
+            $filter = trim($request->campaign ?: ($decodedCampaignRef ?: ($request->campaign_id ?: $request->ad)));
             $explicitId = $request->filled('campaign_id') ? trim($request->campaign_id) : null;
 
             // Clean any leading 'Post: "' and trailing quotes/emojis for flexible matching
@@ -135,7 +150,8 @@ class LeadController extends Controller
             'goodCount',
             'badCount',
             'syncedCount',
-            'availableAds'
+            'availableAds',
+            'activeCampaignLabel'
         ));
     }
 

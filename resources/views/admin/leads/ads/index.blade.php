@@ -165,7 +165,7 @@
                 </select>
             </div>
 
-            @if(request()->anyFilled(['search', 'status', 'synced', 'ad', 'from_date', 'to_date', 'campaign', 'campaign_id', 'per_page']))
+            @if(request()->anyFilled(['search', 'status', 'synced', 'ad', 'from_date', 'to_date', 'campaign', 'campaign_ref', 'campaign_id', 'per_page']))
                 <a href="{{ route('admin.leads.index') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition">
                     Reset
                 </a>
@@ -193,13 +193,13 @@
     @endif
 
     <!-- ACTIVE AD / CAMPAIGN FILTER BANNER -->
-    @if(request('campaign') || request('ad') || request('campaign_id'))
+    @if(request('campaign') || request('campaign_ref') || request('ad') || request('campaign_id'))
         <div class="px-4 py-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse shrink-0"></span>
                 <div>
                     <span class="font-bold">Filtering by:</span>
-                    <span class="font-semibold text-slate-800">{{ request('campaign') ?: (request('ad') ?: request('campaign_id')) }}</span>
+                    <span class="font-semibold text-slate-800">{{ $activeCampaignLabel ?? (request('campaign') ?: (request('ad') ?: request('campaign_id'))) }}</span>
                     <span class="font-black text-blue-700 ml-1">({{ $leads->total() }} leads in CRM)</span>
                     @if($leads->total() === 0)
                         <p class="text-[11px] text-blue-800 mt-0.5">
