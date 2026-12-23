@@ -392,6 +392,10 @@ class LeadController extends Controller
                 'bengali' => 'HX9671f9cfd19bb743905bcee0b8692d13', // sspl_sspl_bng
                 'english' => 'HXdca3ee0c9e413924b232734eab54edfa', // sspl_sspl_eng
             ],
+            'doctorwala_patient' => [
+                'bengali' => 'HX4f1d7f5c924adb171cd2c2460cfc488e', // sspl_dw_user_bng
+                'english' => 'HX696be68d9afda0f5cb062f3a6b0886a2', // sspl_dw_user_eng
+            ],
         ];
 
         $templateSid = null;
