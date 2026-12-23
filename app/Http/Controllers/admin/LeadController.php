@@ -431,7 +431,7 @@ class LeadController extends Controller
             \App\Models\LeadFollowup::create([
                 'lead_id'         => $lead->id,
                 'type'            => 'whatsapp',
-                'notes'           => "Sent WhatsApp Template: {$brandLabel} - {$langLabel} [SID: {$result['sid']}]",
+                'notes'           => "Sent WhatsApp Template: {$brandLabel} - {$langLabel}",
                 'status'          => $lead->status === 'new' ? 'contacted' : $lead->status,
                 'followup_date'   => now(),
                 'user_id'         => auth()->id(),
@@ -443,8 +443,7 @@ class LeadController extends Controller
 
         return response()->json([
             'success'         => true,
-            'message'         => 'WhatsApp message sent successfully! SID: ' . ($result['sid'] ?? 'N/A'),
-            'sid'             => $result['sid'] ?? null,
+            'message'         => 'WhatsApp message sent successfully!',
             'followups_count' => $followupsCount,
         ]);
     }
