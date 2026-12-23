@@ -361,5 +361,92 @@ class LeadController extends Controller
             return back()->with('error', 'Exception while syncing past leads: ' . $e->getMessage());
         }
     }
+
+    /**
+     * Send a brand-specific WhatsApp template message to a lead via Twilio.
+     */
+    public function sendWhatsApp(Request $request, $id)
+    {
+        $request->validate([
+            'brand'        => 'required|string|in:sspl,doctorwala_patient,doctorwala_partner,rani_matrimonial,schoolwala,geofence',
+            'partner_type' => 'nullable|string|in:opd,pathology,opd_pathology,doctor',
+            'language'     => 'required|string|in:english,bengali',
+        ]);
+
+        $lead = Lead::findOrFail($id);
+        if (empty($lead->phone)) {
+            return response()->json(['success' => false, 'message' => 'This lead does not have a phone number.'], 422);
+        }
+
+        $brand = $request->input('brand');
+        $partnerType = $request->input('partner_type');
+        $language = $request->input('language');
+
+        if ($brand === 'doctorwala_partner' && empty($partnerType)) {
+            return response()->json(['success' => false, 'message' => 'Please select a Doctorwala Partner type.'], 422);
+        }
+
+        // Template SID mapping table
+        $templateMap = [
+            'sspl' => [
+                'bengali' => 'HX9671f9cfd19bb743905bcee0b8692d13', // sspl_sspl_bng
+                'english' => 'HXdca3ee0c9e413924b232734eab54edfa', // sspl_sspl_eng
+            ],
+        ];
+
+        $templateSid = null;
+        if ($brand === 'doctorwala_partner') {
+            $templateSid = $templateMap[$brand][$partnerType][$language] ?? null;
+        } else {
+            $templateSid = $templateMap[$brand][$language] ?? null;
+        }
+
+        if (empty($templateSid)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'WhatsApp template is not configured yet for this brand/language.',
+            ], 422);
+        }
+
+        $leadName = trim((string) $lead->name) ?: 'Customer';
+        $result = \App\Services\TwilioWhatsAppService::sendTemplate(
+            $lead->phone,
+            $templateSid,
+            ['1' => $leadName],
+            url('/twilio/whatsapp/status')
+        );
+
+        if (!$result['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Twilio Error: ' . ($result['error'] ?? 'Failed to send WhatsApp message.'),
+            ], 422);
+        }
+
+        $followupsCount = null;
+        if (\Illuminate\Support\Facades\Schema::hasTable('lead_followups')) {
+            $brandLabel = ucwords(str_replace('_', ' ', $brand)) . ($partnerType ? ' (' . strtoupper($partnerType) . ')' : '');
+            $langLabel = ucfirst($language);
+
+            \App\Models\LeadFollowup::create([
+                'lead_id'         => $lead->id,
+                'type'            => 'whatsapp',
+                'notes'           => "Sent WhatsApp Template: {$brandLabel} - {$langLabel} [SID: {$result['sid']}]",
+                'status'          => $lead->status === 'new' ? 'contacted' : $lead->status,
+                'followup_date'   => now(),
+                'user_id'         => auth()->id(),
+                'created_by_name' => auth()->user()->name ?? 'Admin',
+            ]);
+
+            $followupsCount = $lead->followups()->count();
+        }
+
+        return response()->json([
+            'success'         => true,
+            'message'         => 'WhatsApp message sent successfully! SID: ' . ($result['sid'] ?? 'N/A'),
+            'sid'             => $result['sid'] ?? null,
+            'followups_count' => $followupsCount,
+        ]);
+    }
 }
 

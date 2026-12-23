@@ -1139,10 +1139,11 @@
         currentWaLead = { id: null, name: '', phone: '' };
     }
 
-    function submitWhatsAppBrandModal() {
+    async function submitWhatsAppBrandModal() {
         const selected = document.querySelector('input[name="wa_brand"]:checked');
         const alertBox = document.getElementById('wa-modal-alert');
-        alertBox.classList.remove('hidden', 'bg-amber-50', 'text-amber-800', 'border', 'border-amber-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+        const sendBtn = document.getElementById('wa-send-btn');
+        alertBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'border');
 
         if (!currentWaLead.phone) {
             alertBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
@@ -1156,7 +1157,7 @@
             return;
         }
 
-        let brandLabel = selected.getAttribute('data-label');
+        let partnerTypeVal = null;
         if (selected.value === 'doctorwala_partner') {
             const partnerType = document.querySelector('input[name="wa_partner_type"]:checked');
             if (!partnerType) {
@@ -1164,7 +1165,7 @@
                 alertBox.textContent = 'Please choose a Doctorwala Partner type (OPD, Pathology, OPD & Pathology, or Doctor).';
                 return;
             }
-            brandLabel += ` - ${partnerType.getAttribute('data-label')}`;
+            partnerTypeVal = partnerType.value;
         }
 
         const language = document.querySelector('input[name="wa_language"]:checked');
@@ -1174,9 +1175,51 @@
             return;
         }
 
-        const langLabel = language.getAttribute('data-label');
-        alertBox.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
-        alertBox.textContent = `Selected "${brandLabel} (${langLabel})" for ${currentWaLead.name} (${currentWaLead.phone}). Template SIDs & sending logic will be connected next.`;
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending...';
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch(`/admin/leads/${currentWaLead.id}/send-whatsapp`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({
+                    brand: selected.value,
+                    partner_type: partnerTypeVal,
+                    language: language.value
+                })
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                alertBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+                alertBox.textContent = `✓ ${data.message}`;
+
+                if (data.followups_count !== null && data.followups_count !== undefined) {
+                    const countBadge = document.getElementById(`lead-followup-count-${currentWaLead.id}`);
+                    if (countBadge) countBadge.textContent = data.followups_count;
+                    const btnEl = document.getElementById(`lead-followup-btn-${currentWaLead.id}`);
+                    if (btnEl && data.followups_count > 0) {
+                        btnEl.classList.remove('bg-slate-50', 'text-slate-600', 'border-slate-200');
+                        btnEl.classList.add('bg-indigo-50', 'hover:bg-indigo-100', 'text-indigo-700', 'border-indigo-200');
+                    }
+                }
+            } else {
+                alertBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+                alertBox.textContent = data.message || 'Failed to send WhatsApp message.';
+            }
+        } catch (err) {
+            alertBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+            alertBox.textContent = 'Request failed: ' + err.message;
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send WhatsApp';
+        }
     }
 </script>
 

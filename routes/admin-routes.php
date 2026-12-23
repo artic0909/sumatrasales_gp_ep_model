@@ -79,6 +79,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/leads/{id}', [LeadController::class, 'update'])->name('leads.update');
         Route::post('/leads/{id}/status', [LeadController::class, 'updateStatus'])->name('leads.updateStatus');
         Route::post('/leads/{id}/sync-capi', [LeadController::class, 'syncCapi'])->name('leads.syncCapi');
+        Route::post('/leads/{id}/send-whatsapp', [LeadController::class, 'sendWhatsApp'])->name('leads.sendWhatsApp');
         Route::post('/leads/bulk-delete', [LeadController::class, 'bulkDestroy'])->name('leads.bulkDestroy');
         Route::delete('/leads/{id}', [LeadController::class, 'destroy'])->name('leads.destroy');
 
