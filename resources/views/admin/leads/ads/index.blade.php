@@ -675,7 +675,7 @@
 
     function renderFollowupList(followups) {
         const historyContainer = document.getElementById('followup-history-container');
-        let html = '<div class="relative pl-7 border-l-2 border-indigo-200 ml-3.5 space-y-4 my-2 max-h-[360px] overflow-y-auto pr-2">';
+        let html = '<div class="relative pl-7 border-l-2 border-indigo-200 ml-3.5 space-y-3 my-1 pr-1">';
 
         followups.forEach(f => {
             let channelBadge = '';
@@ -967,7 +967,7 @@
                     </a>
                 </div>
 
-                <div id="followup-history-container">
+                <div id="followup-history-container" class="pr-1" style="max-height: 250px; overflow-y: auto;">
                     <!-- Dynamic timeline rendered via JS -->
                 </div>
             </div>
