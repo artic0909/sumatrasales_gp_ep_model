@@ -421,8 +421,8 @@ class LeadController extends Controller
                 'bengali' => 'HXe3e6153cb20233dbf39f84aec3157c60', // sspl_rm_bng
             ],
             'schoolwala' => [
-                'english' => 'HX452c0f4dc7626af0d865dc05645f7dbe', // sspl_sw_eng
-                'bengali' => 'HXb677107b0f80afe00ceb554b42e54480', // sspl_sw_bng
+                'english' => 'HX868e74d6911a33b35699dc07bdc347cd', // Schoolwala EN (named sspl_rm_eng in Twilio)
+                'bengali' => 'HX773edfad1ee07e162aa5f2069ba38300', // sspl_sw_bng
             ],
             'geofence' => [
                 'english' => 'HX01c8a113f5719c163f79d5af634a7027', // sspl_geofence_eng
