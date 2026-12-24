@@ -410,8 +410,8 @@ class LeadController extends Controller
                     'bengali' => 'HXa444c9505ddbe5ad6a9187f3bed00c35', // sspl_dw_partner_opd_path_bng
                 ],
                 'doctor' => [
-                    'english' => 'HX11589d04df23c3fed395df1b5939270f', // sspl_dw_partner_doctor
-                    'bengali' => 'HX823eeecb7372d83a19435c8902067599', // sspl_dw_partner_doctor_bng
+                    'english' => 'HXdb5b6e910de917674310708e40aa61d8', // sspl_dw_partner_doctor_eng
+                    'bengali' => 'HX090062a1f6441da103d3e160e177cf27', // sspl_dw_partner_doctor_bng
                 ],
                 'bengali' => 'HX7b80e7cb9fa0d07a7871d00fa88d1770', // sspl_dw_partner_bng (fallback)
                 'english' => 'HX865892cf6511f4f371523c851b7c716c', // sspl_dw_partner_eng (fallback)
