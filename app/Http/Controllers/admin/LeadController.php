@@ -398,7 +398,7 @@ class LeadController extends Controller
             ],
             'doctorwala_partner' => [
                 'opd' => [
-                    'english' => 'HX2b722f7ddc8e82849a11d332affc67c1', // sspl_dw_partner_opd
+                    'english' => 'HX93e63349a3c18e1cc7e4fd04873f1433', // sspl_dw_partner_opd_eng
                     'bengali' => 'HX21df29accd8def15418fc6543bb38f88', // sspl_dw_partner_opd_bng
                 ],
                 'pathology' => [
