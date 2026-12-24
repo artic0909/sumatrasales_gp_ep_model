@@ -417,8 +417,8 @@ class LeadController extends Controller
                 'english' => 'HX865892cf6511f4f371523c851b7c716c', // sspl_dw_partner_eng (fallback)
             ],
             'rani_matrimonial' => [
-                'english' => 'HX2bd3e1bc5b2ed28caebe8b81843c6bb3', // sspl_rm_eng
-                'bengali' => 'HX62ae8784b88b2a92304b6e64a368c3c2', // sspl_rm_bng
+                'english' => 'HX22af7c7b718b04742182f1646c598884', // sspl_rm_eng
+                'bengali' => 'HXe3e6153cb20233dbf39f84aec3157c60', // sspl_rm_bng
             ],
             'schoolwala' => [
                 'english' => 'HX452c0f4dc7626af0d865dc05645f7dbe', // sspl_sw_eng
