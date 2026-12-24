@@ -420,6 +420,10 @@ class LeadController extends Controller
                 'english' => 'HX2bd3e1bc5b2ed28caebe8b81843c6bb3', // sspl_rm_eng
                 'bengali' => 'HX62ae8784b88b2a92304b6e64a368c3c2', // sspl_rm_bng
             ],
+            'schoolwala' => [
+                'english' => 'HX452c0f4dc7626af0d865dc05645f7dbe', // sspl_sw_eng
+                'bengali' => 'HXb677107b0f80afe00ceb554b42e54480', // sspl_sw_bng
+            ],
         ];
 
         $templateSid = null;
