@@ -396,11 +396,20 @@ class LeadController extends Controller
                 'bengali' => 'HX4f1d7f5c924adb171cd2c2460cfc488e', // sspl_dw_user_bng
                 'english' => 'HX696be68d9afda0f5cb062f3a6b0886a2', // sspl_dw_user_eng
             ],
+            'doctorwala_partner' => [
+                'opd' => [
+                    'english' => 'HX2b722f7ddc8e82849a11d332affc67c1', // sspl_dw_partner_opd
+                    'bengali' => 'HX21df29accd8def15418fc6543bb38f88', // sspl_dw_partner_opd_bng
+                ],
+                'bengali' => 'HX7b80e7cb9fa0d07a7871d00fa88d1770', // sspl_dw_partner_bng (fallback)
+                'english' => 'HX865892cf6511f4f371523c851b7c716c', // sspl_dw_partner_eng (fallback)
+            ],
         ];
 
         $templateSid = null;
         if ($brand === 'doctorwala_partner') {
-            $templateSid = $templateMap[$brand][$partnerType][$language] ?? null;
+            $templateSid = $templateMap[$brand][$partnerType][$language]
+                ?? ($templateMap[$brand][$language] ?? null);
         } else {
             $templateSid = $templateMap[$brand][$language] ?? null;
         }
