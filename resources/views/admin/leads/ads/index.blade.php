@@ -733,7 +733,12 @@
                             </div>
                         </div>
 
-                        ${f.notes ? `<div class="text-slate-800 font-medium whitespace-pre-line text-xs pl-0.5 leading-relaxed">${escapeHtml(f.notes)}</div>` : '<div class="text-slate-400 italic text-[11px]">No discussion remarks entered.</div>'}
+                        ${(() => {
+                            const cleanNotes = f.notes ? String(f.notes).replace(/\s*\[SID:\s*[^\]]+\]/gi, '').trim() : '';
+                            return cleanNotes
+                                ? `<div class="text-slate-800 font-medium whitespace-pre-line text-xs pl-0.5 leading-relaxed break-words">${escapeHtml(cleanNotes)}</div>`
+                                : '<div class="text-slate-400 italic text-[11px]">No discussion remarks entered.</div>';
+                        })()}
 
                         <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-100">
                             <span>Logged by: <strong class="text-slate-600">${escapeHtml(f.created_by_name || 'Admin')}</strong></span>
@@ -858,18 +863,18 @@
 <!-- ==========================================
      INTERACTIVE LEAD FOLLOW-UP MODAL
 =========================================== -->
-<div id="lead-followup-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden animate-fade-in" aria-modal="true" role="dialog">
-    <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+<div id="lead-followup-modal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs hidden animate-fade-in overflow-y-auto" aria-modal="true" role="dialog">
+    <div class="relative w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92dvh] my-auto">
         
         <!-- MODAL HEADER -->
-        <div class="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-indigo-50/40 flex items-start justify-between gap-3 shrink-0">
-            <div>
+        <div class="p-3.5 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-indigo-50/40 flex items-start justify-between gap-3 shrink-0">
+            <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs text-sm">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs text-sm shrink-0">
                         📞
                     </div>
-                    <div>
-                        <h3 class="text-base font-black text-slate-900 tracking-tight" id="modal-lead-name">
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-black text-slate-900 tracking-tight truncate" id="modal-lead-name">
                             Lead Follow-up Log
                         </h3>
                     </div>
@@ -877,32 +882,32 @@
                 <div class="flex items-center gap-2 text-xs text-slate-600 mt-1 flex-wrap" id="modal-lead-phone-container">
                     <!-- Dynamic Phone & WhatsApp Link -->
                 </div>
-                <span class="text-[11px] text-slate-400" id="modal-lead-email"></span>
+                <span class="block text-[11px] text-slate-400 truncate" id="modal-lead-email"></span>
             </div>
 
-            <button type="button" onclick="closeFollowupModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition cursor-pointer" title="Close modal">
+            <button type="button" onclick="closeFollowupModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0" title="Close modal">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
             </button>
         </div>
 
         <!-- MODAL BODY (SCROLLABLE) -->
-        <div class="p-4 sm:p-6 overflow-y-auto space-y-5">
+        <div class="p-3.5 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-4">
             
             <!-- Success / Flash Notification -->
             <div id="followup-modal-alert" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold animate-fade-in"></div>
 
             <!-- COMPACT SMALL FORM: LOG NEW FOLLOW-UP -->
-            <form onsubmit="submitFollowupLog(event)" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2.5 shadow-2xs">
+            <form onsubmit="submitFollowupLog(event)" class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2.5 shadow-2xs">
                 <div class="flex items-center justify-between pb-1.5 border-b border-slate-200">
                     <span class="text-[11px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
                         <span>Log New Interaction</span>
                     </span>
-                    <span class="text-[10px] text-slate-400 font-medium">Real-time counter sync</span>
+                    <span class="text-[10px] text-slate-400 font-medium hidden sm:inline">Real-time counter sync</span>
                 </div>
 
                 <!-- Row 1: Category Dropdown, Outcome Status, Date & Time, Next Follow-up -->
-                <div class="grid gap-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                     <!-- Category Dropdown -->
                     <div>
                         <label class="block text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wider">Channel / Category <span class="text-rose-500">*</span>:</label>
